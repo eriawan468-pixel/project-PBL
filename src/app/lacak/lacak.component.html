@@ -1,0 +1,96 @@
+<div class="container py-3" style="max-width: 1100px;" translate="no">
+  <!-- Navbar -->
+  <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+    <div class="fw-bold fs-5 text-dark">Lumajang Tangguh</div>
+    <div class="d-flex gap-4 small fw-semibold">
+      <a routerLink="/" class="text-decoration-none text-dark">Peta</a>
+      <a routerLink="/lapor" class="text-decoration-none text-dark">Lapor</a>
+      <a routerLink="/lacak" class="text-decoration-none text-muted">Lacak</a>
+      <a routerLink="/admin" class="text-decoration-none text-dark">Admin</a>
+    </div>
+  </div>
+
+  <h2 class="fw-bold mb-1">Lacak laporan</h2>
+  <p class="text-muted small mb-3">Masukkan nomor tiket, misalnya LT-0190.</p>
+
+  <!-- Input Pencarian Tiket -->
+  <div class="d-flex gap-2 mb-4" style="max-width: 380px;">
+    <input
+      type="text"
+      class="form-control"
+      [(ngModel)]="searchTicket"
+      (keyup.enter)="cariTiket()"
+      placeholder="LT-0190">
+    <button type="button" class="btn btn-outline-secondary px-4" (click)="cariTiket()">Cari</button>
+  </div>
+
+  <div *ngIf="isLoading" class="small text-muted mb-4">Memuat data tiket dari server...</div>
+
+  <!-- Hasil Pencarian -->
+  <div *ngIf="!isLoading && foundReport; else notFound" class="card rounded-3 p-4 border mb-4">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+      <div class="fw-bold fs-6">{{ foundReport.title }}</div>
+      <a [routerLink]="['/detail', foundReport.ticket]" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+        Lihat Detail
+      </a>
+    </div>
+    <div class="small text-muted mb-2">
+      {{ foundReport.ticket }} · {{ foundReport.category }} · {{ foundReport.kecamatan }} · {{ foundReport.date }}
+    </div>
+    <p class="small mb-3">{{ foundReport.description }}</p>
+
+    <div class="mb-3">
+      <span
+        class="badge rounded-pill border px-3 py-1"
+        [ngClass]="getStatusBadgeClass(foundReport.status)">
+        {{ foundReport.status === 'Diproses' ? 'Sedang diproses' : foundReport.status }}
+      </span>
+      <span *ngIf="foundReport.note" class="ms-2 small text-muted">Catatan: {{ foundReport.note }}</span>
+    </div>
+
+    <!-- Timeline Riwayat dari buildTimeline() -->
+    <div class="d-flex flex-column gap-2 small pt-2 border-top">
+      <div *ngFor="let step of timelineSteps" class="d-flex align-items-start gap-2">
+        <span
+          class="rounded-circle mt-1 flex-shrink-0"
+          style="width: 10px; height: 10px;"
+          [style.backgroundColor]="
+            step.state === 'done' ? '#1d5c4c' :
+            step.state === 'active' ? '#b84210' : 'transparent'
+          "
+          [style.border]="step.state === 'pending' ? '2px solid #adb5bd' : 'none'">
+        </span>
+        <div>
+          <div
+            class="fw-semibold"
+            [style.color]="step.state === 'pending' ? '#6c757d' : '#1c2421'">
+            {{ step.title }}
+          </div>
+          <div *ngIf="step.detail" class="text-muted" style="font-size: 12px;">
+            {{ step.detail }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #notFound>
+    <div *ngIf="!isLoading" class="alert alert-light border small text-muted mb-4">
+      {{ notFoundMessage }}
+    </div>
+  </ng-template>
+
+  <h5 class="fw-bold mb-2">Laporan dari perangkat ini</h5>
+  <div *ngIf="recentTickets.length === 0" class="card rounded-3 p-3 border small text-muted">
+    Belum ada laporan yang dikirim dari perangkat ini.
+  </div>
+  <div *ngIf="recentTickets.length > 0" class="d-flex flex-wrap gap-2">
+    <button
+      *ngFor="let t of recentTickets"
+      type="button"
+      class="btn btn-sm btn-outline-dark rounded-pill px-3"
+      (click)="pilihTiket(t)">
+      {{ t }}
+    </button>
+  </div>
+</div>

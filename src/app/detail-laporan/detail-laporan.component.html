@@ -1,0 +1,126 @@
+<div class="lt-detail-page" translate="no">
+  <div class="lt-detail-shell">
+    <ng-container *ngIf="report; else stateView">
+      <!-- Blok Atas Gradasi Oranye-Terakota -->
+      <header class="lt-detail-banner">
+        <img
+          *ngIf="report.photoUrl"
+          [src]="report.photoUrl"
+          [alt]="report.title"
+          class="lt-detail-photo">
+
+        <div class="lt-detail-topbar">
+          <a
+            routerLink="/"
+            class="lt-detail-back"
+            aria-label="Kembali ke Beranda">
+            &lsaquo;
+          </a>
+          <span class="lt-detail-ticket">{{ report.ticket }}</span>
+        </div>
+      </header>
+
+      <!-- Konten Detail -->
+      <main class="lt-detail-body">
+        <div class="lt-detail-badges">
+          <span class="lt-pill-cat">{{ report.category }}</span>
+          <span
+            class="lt-pill-status"
+            [style.backgroundColor]="getStatusBadgeStyle().bg"
+            [style.color]="getStatusBadgeStyle().color">
+            {{ getStatusBadgeStyle().label }}
+          </span>
+        </div>
+
+        <h1 class="lt-detail-title">{{ report.title }}</h1>
+        <div class="lt-detail-meta">
+          Dikirim {{ report.timeLabel || report.date }}
+        </div>
+
+        <p class="lt-detail-desc">
+          {{ report.description }}
+        </p>
+
+        <div *ngIf="report.note" class="lt-note-box">
+          <div class="lt-note-title">Catatan petugas</div>
+          <div class="lt-note-text">{{ report.note }}</div>
+        </div>
+
+        <!-- Peta Lokasi Kejadian -->
+        <section class="lt-detail-map-section">
+          <div class="lt-detail-map-card">
+            <div id="detail-location-map" class="lt-detail-map"></div>
+          </div>
+          <div class="lt-detail-coord-caption">
+            {{ report.kecamatan }} · {{ report.lat }}, {{ report.lng }}
+          </div>
+        </section>
+
+        <!-- Card Status Penanganan -->
+        <section class="lt-timeline-card">
+          <div class="lt-timeline-head">
+            <h2 class="lt-timeline-title">Status penanganan</h2>
+            <div class="lt-timeline-crest" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="26" height="26" fill="currentColor">
+                <path d="M18 5l6 7-3 3 5 6H10l5-6-3-3 6-7zm-8 20h16v4H10v-4z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="lt-timeline-list">
+            <div *ngFor="let step of timelineSteps" class="lt-timeline-item">
+              <span
+                class="lt-step-dot"
+                [class.is-done]="step.state === 'done'"
+                [class.is-active]="step.state === 'active'"
+                [class.is-pending]="step.state === 'pending'">
+              </span>
+
+              <div class="lt-step-content">
+                <span
+                  class="lt-step-title"
+                  [class.is-done]="step.state === 'done'"
+                  [class.is-active]="step.state === 'active'"
+                  [class.is-pending]="step.state === 'pending'">
+                  {{ step.title }}
+                </span>
+                <span *ngIf="step.detail" class="lt-step-detail">
+                  · {{ step.detail }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </ng-container>
+
+    <ng-template #stateView>
+      <div class="lt-state-wrap">
+        <a routerLink="/" class="lt-detail-back mb-3">&lsaquo;</a>
+
+        <div *ngIf="isLoading" class="text-muted small py-4">
+          Memuat detail laporan...
+        </div>
+
+        <div *ngIf="!isLoading && notFoundMessage" class="lt-not-found-card">
+          <div class="fw-bold mb-2">{{ notFoundMessage }}</div>
+          <a routerLink="/lacak" class="lt-btn-outline">
+            Cari Tiket Lain
+          </a>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Ilustrasi Gunung Semeru di Bagian Bawah -->
+    <div class="lt-detail-footer-art" aria-hidden="true">
+      <svg viewBox="0 0 440 155" preserveAspectRatio="xMidYMax slice" width="100%" height="155">
+        <path d="M0 78 Q105 46 215 74 T440 62 L440 155 L0 155 Z" fill="#8ee3c8" fill-opacity="0.72" />
+        <polygon points="105,155 215,32 330,155" fill="#1d5c4c" fill-opacity="0.88" />
+        <polygon points="215,32 206,60 214,55 219,72 224,32" fill="#f59e0b" />
+        <path d="M0 112 Q115 94 230 112 T440 108 L440 155 L0 155 Z" fill="#298972" fill-opacity="0.75" />
+        <path d="M0 132 Q125 118 250 132 T440 128 L440 155 L0 155 Z" fill="#134b3f" fill-opacity="0.9" />
+        <path d="M0 142 Q110 135 220 142 T440 140" fill="none" stroke="#9be5cf" stroke-width="2" stroke-opacity="0.6" />
+      </svg>
+    </div>
+  </div>
+</div>

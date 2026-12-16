@@ -1,0 +1,156 @@
+<div class="lt-profil-page" translate="no">
+  <div class="lt-profil-shell">
+    <!-- Header Ilustrasi Gunung Semeru + Identitas -->
+    <header class="lt-profil-header">
+      <div class="lt-profil-topbar">
+        <button type="button" (click)="onBack()" class="lt-profil-back">
+          &lsaquo; Kembali
+        </button>
+        <span class="lt-profil-role">{{ profile.role }}</span>
+      </div>
+
+      <div class="lt-identity-row">
+        <div class="lt-avatar-badge">{{ initials }}</div>
+        <div class="lt-identity-text">
+          <h1 class="lt-profil-name">{{ profile.name }}</h1>
+          <div class="lt-profil-email">{{ profile.email }}</div>
+        </div>
+      </div>
+
+      <svg
+        viewBox="0 0 440 190"
+        preserveAspectRatio="xMidYMax slice"
+        class="lt-profil-illustration"
+        aria-hidden="true">
+        <rect width="440" height="190" fill="#155245" fill-opacity="0.22" />
+
+        <!-- Matahari Lembut Kiri -->
+        <circle cx="88" cy="145" r="46" fill="#f3b664" fill-opacity="0.18" />
+        <circle cx="88" cy="145" r="32" fill="#f5be71" fill-opacity="0.32" />
+        <circle cx="88" cy="145" r="20" fill="#f8c882" fill-opacity="0.82" />
+
+        <!-- Kepulan Awan Kawah -->
+        <circle cx="294" cy="76" r="6" fill="#ffffff" fill-opacity="0.28" />
+        <circle cx="306" cy="68" r="8" fill="#ffffff" fill-opacity="0.22" />
+        <circle cx="318" cy="60" r="10" fill="#ffffff" fill-opacity="0.16" />
+
+        <!-- Bukit & Gunung Semeru -->
+        <path d="M0 156 Q105 124 215 150 T440 142 L440 190 L0 190 Z" fill="#32a88b" fill-opacity="0.62" />
+        <polygon points="185,190 278,86 376,190" fill="#164e42" fill-opacity="0.9" />
+        <polygon points="278,86 269,112 277,107 282,122 287,86" fill="#f59e0b" />
+        <path d="M0 172 Q120 158 240 172 T440 168 L440 190 L0 190 Z" fill="#114439" fill-opacity="0.8" />
+        <path d="M0 182 Q110 174 220 182 T440 180" fill="none" stroke="#8de0c8" stroke-width="2" stroke-opacity="0.55" />
+      </svg>
+    </header>
+
+    <!-- Isi Profil -->
+    <main class="lt-profil-body">
+      <!-- 3 Pill / Tab Statistik -->
+      <div class="lt-profil-pills">
+        <button
+          type="button"
+          (click)="activeSummary = 'dikirim'"
+          class="lt-pill-tab"
+          [class.is-selected]="activeSummary === 'dikirim'">
+          <span>Dikirim</span>
+          <strong class="lt-pill-count">{{ dikirimCount }}</strong>
+        </button>
+
+        <button
+          type="button"
+          (click)="activeSummary = 'diproses'"
+          class="lt-pill-tab"
+          [class.is-selected]="activeSummary === 'diproses'">
+          <span>Diproses</span>
+          <strong class="lt-pill-count">{{ diprosesCount }}</strong>
+        </button>
+
+        <button
+          type="button"
+          (click)="activeSummary = 'selesai'"
+          class="lt-pill-tab"
+          [class.is-selected]="activeSummary === 'selesai'">
+          <span>Selesai</span>
+          <strong class="lt-pill-count">{{ selesaiCount }}</strong>
+        </button>
+      </div>
+
+      <!-- Card Data Akun -->
+      <section class="lt-account-card">
+        <div class="lt-account-head">
+          <h2 class="lt-account-title">Data Akun</h2>
+          <div class="lt-shield-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M12 2l7 3v6c0 5.25-3.4 9.74-7 11-3.6-1.26-7-5.75-7-11V5l7-3zm-1.1 12.6l4.6-4.6-1.4-1.4-3.2 3.2-1.5-1.5-1.4 1.4 2.9 2.9z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <form (ngSubmit)="onSave()">
+          <div class="lt-input-group">
+            <label for="profilNama" class="lt-input-label">Nama lengkap</label>
+            <input
+              id="profilNama"
+              type="text"
+              [(ngModel)]="formName"
+              name="formName"
+              class="lt-input-box"
+              required>
+          </div>
+
+          <div class="lt-input-group">
+            <label for="profilHp" class="lt-input-label">Nomor HP</label>
+            <input
+              id="profilHp"
+              type="tel"
+              [(ngModel)]="formPhone"
+              name="formPhone"
+              class="lt-input-box"
+              required>
+          </div>
+
+          <div class="lt-input-group">
+            <label for="profilEmail" class="lt-input-label">Email</label>
+            <input
+              id="profilEmail"
+              type="email"
+              [(ngModel)]="formEmail"
+              name="formEmail"
+              class="lt-input-box"
+              required>
+          </div>
+
+          <div class="lt-input-group">
+            <label for="profilPassword" class="lt-input-label">
+              Kata sandi baru <span class="lt-label-muted">(kosongkan jika tidak diganti)</span>
+            </label>
+            <input
+              id="profilPassword"
+              type="password"
+              [(ngModel)]="newPassword"
+              name="newPassword"
+              class="lt-input-box"
+              placeholder="Minimal 6 karakter">
+          </div>
+
+          <div *ngIf="errorMessage" class="lt-msg-error">{{ errorMessage }}</div>
+          <div *ngIf="statusMessage" class="lt-msg-success">{{ statusMessage }}</div>
+
+          <div class="lt-btn-stack">
+            <button type="submit" [disabled]="isSaving" class="lt-btn-save">
+              {{ isSaving ? 'Menyimpan...' : 'Simpan Perubahan' }}
+            </button>
+
+            <button type="button" (click)="onLogout()" class="lt-btn-logout">
+              Keluar
+            </button>
+
+            <a routerLink="/admin/login" class="lt-btn-admin-link">
+              Masuk Panel Admin
+            </a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>

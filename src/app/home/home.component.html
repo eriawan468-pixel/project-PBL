@@ -1,0 +1,268 @@
+<div class="lt-home-page" translate="no">
+  <!-- Jika tab Profil aktif, tampilkan komponen profil langsung -->
+  <ng-container *ngIf="activeTab === 'profil'; else mainWargaView">
+    <app-warga-profil
+      [activeTab]="'profil'"
+      [syncFromReports]="false"
+      [dikirimCount]="myReports.length"
+      [diprosesCount]="myDiprosesCount"
+      [selesaiCount]="mySelesaiCount"
+      (backClick)="setTab('beranda')"
+      (logoutClick)="setTab('beranda')"
+      (tabChange)="onProfilTabChange($event)">
+    </app-warga-profil>
+  </ng-container>
+
+  <ng-template #mainWargaView>
+    <div class="lt-home-shell">
+      <div class="lt-home-content">
+        <!-- Header Ilustrasi Gunung + Sapaan + Notifikasi -->
+        <header class="lt-hero-header">
+          <div class="lt-hero-top-row">
+            <div class="lt-brand-title">Lumajang Tangguh</div>
+            <button
+              type="button"
+              (click)="toggleNotifikasi()"
+              class="lt-bell-btn"
+              aria-label="Notifikasi">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="lt-bell-dot" *ngIf="unreadNotifications > 0"></span>
+            </button>
+          </div>
+
+          <div class="lt-hero-greeting">Halo, {{ wargaName }}</div>
+          <h1 class="lt-hero-headline">
+            Lihat sesuatu terjadi?<br>
+            Laporkan sekarang.
+          </h1>
+
+          <!-- Ilustrasi Gunung Semeru, Matahari & Awan -->
+          <svg
+            viewBox="0 0 440 210"
+            preserveAspectRatio="xMidYMax slice"
+            class="lt-hero-illustration"
+            aria-hidden="true">
+            <defs>
+              <linearGradient id="ltSkyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#144d41" stop-opacity="0.25" />
+                <stop offset="60%" stop-color="#2b8c74" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#d8b46c" stop-opacity="0.25" />
+              </linearGradient>
+            </defs>
+            <rect width="440" height="210" fill="url(#ltSkyGrad)" />
+
+            <!-- Matahari Lembut Kiri -->
+            <circle cx="62" cy="146" r="44" fill="#f3b664" fill-opacity="0.22" />
+            <circle cx="62" cy="146" r="30" fill="#f5be71" fill-opacity="0.35" />
+            <circle cx="62" cy="146" r="19" fill="#f8c882" fill-opacity="0.85" />
+
+            <!-- Awan & Kepulan Kawah -->
+            <circle cx="298" cy="108" r="7" fill="#ffffff" fill-opacity="0.28" />
+            <circle cx="310" cy="100" r="9" fill="#ffffff" fill-opacity="0.22" />
+            <circle cx="323" cy="92" r="11" fill="#ffffff" fill-opacity="0.16" />
+
+            <!-- Bukit & Gunung Semeru -->
+            <path d="M0 175 Q95 142 195 172 T440 164 L440 210 L0 210 Z" fill="#2aa386" fill-opacity="0.55" />
+            <polygon points="180,210 282,118 388,210" fill="#175245" fill-opacity="0.88" />
+            <polygon points="282,118 273,144 281,139 286,154 291,118" fill="#f59e0b" />
+            <path d="M0 194 Q120 178 240 194 T440 190 L440 210 L0 210 Z" fill="#114439" fill-opacity="0.72" />
+          </svg>
+        </header>
+
+        <!-- Konten Utama -->
+        <div class="lt-home-body">
+          <!-- Kartu Peta Kejadian -->
+          <section class="lt-map-card">
+            <div class="lt-map-header">
+              <h2 class="lt-map-title">Peta Kejadian</h2>
+              <button
+                type="button"
+                (click)="toggleMapSize()"
+                class="lt-map-link">
+                {{ mapExpanded ? 'Perkecil' : 'Lihat penuh' }}
+              </button>
+            </div>
+
+            <div class="lt-map-frame">
+              <div
+                id="home-map"
+                [style.height.px]="mapExpanded ? 245 : 132"
+                style="width: 100%; transition: height 0.2s ease;"></div>
+            </div>
+          </section>
+
+          <!-- 3 Kartu Angka Ringkasan -->
+          <section class="lt-stats-row">
+            <div class="lt-stat-card">
+              <div class="lt-stat-num lt-num-teal">{{ countHariIni }}</div>
+              <div class="lt-stat-label">Hari ini</div>
+            </div>
+            <div class="lt-stat-card">
+              <div class="lt-stat-num lt-num-orange">{{ countDiproses }}</div>
+              <div class="lt-stat-label">Diproses</div>
+            </div>
+            <div class="lt-stat-card">
+              <div class="lt-stat-num lt-num-green">{{ countSelesai }}</div>
+              <div class="lt-stat-label">Selesai</div>
+            </div>
+          </section>
+
+          <!-- Panel Notifikasi Singkat -->
+          <section class="lt-notif-card" *ngIf="showNotifications">
+            <div class="lt-notif-head">
+              <span class="fw-bold small">Notifikasi Terbaru</span>
+              <button type="button" (click)="showNotifications = false" class="lt-map-link">Tutup</button>
+            </div>
+            <div class="lt-notif-item" *ngFor="let item of myReports.slice(0, 3)">
+              <div class="small fw-semibold">{{ item.title }}</div>
+              <div class="text-muted" style="font-size: 11px;">
+                {{ item.ticket }} · Status: {{ item.status }} · {{ item.kecamatan }}
+              </div>
+            </div>
+            <div class="text-muted small" *ngIf="myReports.length === 0">
+              Belum ada pembaruan status laporan untuk akun ini.
+            </div>
+          </section>
+
+          <!-- Daftar Laporan (Laporan Terbaru / Daftar Laporan Saya) -->
+          <section class="lt-recent-section">
+            <div class="lt-recent-header">
+              <h2 class="lt-section-heading mb-0">
+                {{ activeTab === 'laporan' ? 'Daftar Laporan Saya' : 'Laporan Terbaru' }}
+              </h2>
+              <div class="lt-ticket-inline">
+                <button
+                  *ngIf="activeTab === 'laporan'"
+                  type="button"
+                  (click)="setTab('beranda')"
+                  class="lt-map-link me-1">
+                  Semua
+                </button>
+                <input
+                  type="text"
+                  [(ngModel)]="ticketQuery"
+                  name="ticketQuery"
+                  (keyup.enter)="cariTiket()"
+                  placeholder="Tiket (LT-0190)"
+                  class="lt-ticket-input">
+                <button
+                  type="button"
+                  (click)="cariTiket()"
+                  [disabled]="isSearchingTicket"
+                  class="lt-ticket-btn">
+                  {{ isSearchingTicket ? '...' : 'Lacak' }}
+                </button>
+              </div>
+            </div>
+            <div *ngIf="searchError" class="lt-search-error">{{ searchError }}</div>
+
+            <div class="lt-report-list" *ngIf="displayReports.length > 0; else emptyReportList">
+              <a
+                *ngFor="let r of displayReports"
+                [routerLink]="['/detail', r.ticket]"
+                class="lt-report-item">
+                <div
+                  class="lt-report-icon"
+                  [style.backgroundColor]="getCategoryStyle(r.category).iconBg"
+                  [style.color]="getCategoryStyle(r.category).iconColor">
+                  <svg *ngIf="r.status === 'Selesai'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+                  </svg>
+                  <svg *ngIf="r.status !== 'Selesai'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+                    <path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+                  </svg>
+                </div>
+
+                <div class="lt-report-meta">
+                  <div class="lt-report-title">{{ r.title }}</div>
+                  <div class="lt-report-sub">
+                    {{ r.ticket }} · {{ r.kecamatan }} · {{ r.timeLabel || r.date || 'Baru saja' }}
+                  </div>
+                </div>
+
+                <span
+                  class="lt-status-pill"
+                  [style.backgroundColor]="getStatusStyle(r.status).bg"
+                  [style.color]="getStatusStyle(r.status).color">
+                  {{ r.status }}
+                </span>
+              </a>
+            </div>
+
+            <ng-template #emptyReportList>
+              <div class="lt-empty-card">
+                <div class="mb-2">
+                  {{ activeTab === 'laporan'
+                    ? 'Belum ada laporan tercatat untuk akun ini.'
+                    : 'Belum ada laporan masuk.' }}
+                </div>
+                <a routerLink="/lapor" class="lt-map-link">+ Buat Laporan Baru</a>
+              </div>
+            </ng-template>
+          </section>
+
+          <!-- Tombol CTA Oranye -->
+          <a routerLink="/lapor" class="lt-cta-orange">
+            + Buat Laporan
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="lt-bottom-nav" aria-label="Navigasi Warga">
+        <button
+          type="button"
+          (click)="setTab('beranda')"
+          class="lt-nav-btn"
+          [class.active]="activeTab === 'beranda' && !showNotifications">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>
+          </svg>
+          <span>Beranda</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="setTab('laporan')"
+          class="lt-nav-btn"
+          [class.active]="activeTab === 'laporan' && !showNotifications">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M8 13h8M8 17h5"></path>
+          </svg>
+          <span>Laporan Saya</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleNotifikasi()"
+          class="lt-nav-btn"
+          [class.active]="showNotifications">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Notifikasi</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="setTab('profil')"
+          class="lt-nav-btn"
+          [class.active]="activeTab === 'profil'">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Profil</span>
+        </button>
+      </nav>
+    </div>
+  </ng-template>
+</div>

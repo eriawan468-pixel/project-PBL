@@ -1,0 +1,94 @@
+<div class="lt-login-page" translate="no">
+  <!-- Panel Kiri: Hero Hijau-Teal & Ilustrasi Gunung -->
+  <section class="lt-login-left">
+    <div class="lt-login-brand-row">
+      <a routerLink="/" class="lt-login-logo-link" title="Kembali ke Beranda Warga">
+        <span class="lt-login-logo-box"></span>
+        <span class="lt-login-brand-name">Lumajang Tangguh</span>
+      </a>
+    </div>
+
+    <div class="lt-login-hero-copy">
+      <h1 class="lt-login-headline">
+        Pusat kendali<br>
+        laporan kejadian
+      </h1>
+      <p class="lt-login-subcopy">
+        Pantau, verifikasi, dan tindak lanjut laporan warga dalam satu layar.
+      </p>
+    </div>
+
+    <!-- Lingkaran Kontur & Ilustrasi Gunung Semeru -->
+    <svg
+      viewBox="0 0 680 560"
+      preserveAspectRatio="xMidYMax slice"
+      class="lt-login-art"
+      aria-hidden="true">
+      <circle cx="495" cy="175" r="95" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" />
+      <circle cx="495" cy="175" r="145" fill="none" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.5" />
+      <circle cx="495" cy="175" r="198" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5" />
+
+      <!-- Matahari Lembut Kiri Bawah -->
+      <circle cx="145" cy="465" r="78" fill="#f3b664" fill-opacity="0.16" />
+      <circle cx="145" cy="465" r="56" fill="#f5be71" fill-opacity="0.28" />
+      <circle cx="145" cy="465" r="36" fill="#f8c882" fill-opacity="0.82" />
+
+      <!-- Garis Kontur & Awan -->
+      <path d="M0 420 Q170 392 340 420 T680 412" fill="none" stroke="#9be5cf" stroke-width="1.5" stroke-opacity="0.35" />
+      <path d="M0 442 Q190 416 380 442 T680 436" fill="none" stroke="#9be5cf" stroke-width="1.5" stroke-opacity="0.28" />
+
+      <!-- Bukit & Gunung Semeru -->
+      <path d="M0 492 Q150 445 310 486 T680 472 L680 560 L0 560 Z" fill="#32a88b" fill-opacity="0.62" />
+      <polygon points="275,560 408,425 545,560" fill="#154d41" fill-opacity="0.92" />
+      <polygon points="408,425 397,456 406,450 412,468 418,425" fill="#f59e0b" />
+      <path d="M0 524 Q170 508 340 524 T680 518 L680 560 L0 560 Z" fill="#103f34" fill-opacity="0.85" />
+      <path d="M0 540 Q170 532 340 540 T680 538" fill="none" stroke="#9be5cf" stroke-width="2" stroke-opacity="0.55" />
+    </svg>
+  </section>
+
+  <!-- Panel Kanan: Card Login Admin -->
+  <section class="lt-login-right">
+    <div class="lt-login-card">
+      <h2 class="lt-login-card-title">Masuk sebagai Admin</h2>
+      <p class="lt-login-card-desc">Gunakan akun petugas BPBD / Kominfo.</p>
+
+      <form (ngSubmit)="onLogin()">
+        <div class="lt-login-field">
+          <label for="adminEmail" class="lt-login-label">Email</label>
+          <input
+            id="adminEmail"
+            type="email"
+            [(ngModel)]="email"
+            name="email"
+            class="lt-login-input"
+            placeholder="admin@lumajang.go.id"
+            required>
+        </div>
+
+        <div class="lt-login-field">
+          <label for="adminPassword" class="lt-login-label">Kata sandi</label>
+          <input
+            id="adminPassword"
+            type="password"
+            [(ngModel)]="password"
+            name="password"
+            class="lt-login-input"
+            placeholder="•••••••••"
+            required>
+        </div>
+
+        <div *ngIf="errorMessage" class="lt-login-error">
+          {{ errorMessage }}
+        </div>
+
+        <button type="submit" [disabled]="isSubmitting" class="lt-login-submit">
+          {{ isSubmitting ? 'Memproses...' : 'Masuk' }}
+        </button>
+      </form>
+
+      <div class="lt-login-help">
+        Lupa sandi? Hubungi super admin.
+      </div>
+    </div>
+  </section>
+</div>

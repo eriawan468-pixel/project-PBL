@@ -1,0 +1,187 @@
+<div class="lt-form-page" translate="no">
+  <div class="lt-form-shell">
+    <!-- Header Ilustrasi Gunung Semeru + Judul -->
+    <header class="lt-form-header">
+      <div class="lt-form-top-bar">
+        <a routerLink="/" class="lt-back-link">&lsaquo; Kembali</a>
+        <span class="lt-form-badge">Form Laporan</span>
+      </div>
+      <h1 class="lt-form-title">Buat Laporan</h1>
+
+      <svg
+        viewBox="0 0 440 165"
+        preserveAspectRatio="xMidYMax slice"
+        class="lt-form-illustration"
+        aria-hidden="true">
+        <rect width="440" height="165" fill="#185c4d" fill-opacity="0.22" />
+
+        <!-- Matahari Lembut Kiri -->
+        <circle cx="72" cy="46" r="38" fill="#f3b664" fill-opacity="0.2" />
+        <circle cx="72" cy="46" r="26" fill="#f5be71" fill-opacity="0.35" />
+        <circle cx="72" cy="46" r="16" fill="#f8c882" fill-opacity="0.88" />
+
+        <!-- Kepulan Awan Kawah -->
+        <circle cx="312" cy="36" r="6" fill="#ffffff" fill-opacity="0.25" />
+        <circle cx="323" cy="29" r="8" fill="#ffffff" fill-opacity="0.2" />
+        <circle cx="335" cy="22" r="10" fill="#ffffff" fill-opacity="0.15" />
+
+        <!-- Bukit & Gunung Semeru -->
+        <path d="M0 125 Q105 94 215 122 T440 112 L440 165 L0 165 Z" fill="#32a88b" fill-opacity="0.65" />
+        <polygon points="205,165 302,52 405,165" fill="#164e42" fill-opacity="0.9" />
+        <polygon points="302,52 293,78 301,73 306,88 311,52" fill="#f59e0b" />
+        <path d="M0 144 Q120 130 240 144 T440 140 L440 165 L0 165 Z" fill="#114439" fill-opacity="0.8" />
+        <path d="M0 154 Q110 146 220 154 T440 152" fill="none" stroke="#8de0c8" stroke-width="2" stroke-opacity="0.55" />
+      </svg>
+    </header>
+
+    <!-- Isi Form -->
+    <form [formGroup]="reportForm" (ngSubmit)="onSubmit()" class="lt-form-body">
+      <!-- Jenis Kejadian -->
+      <div class="lt-field-block">
+        <label class="lt-field-label">Jenis kejadian</label>
+        <div class="lt-category-pills">
+          <button
+            *ngFor="let cat of categories"
+            type="button"
+            (click)="selectCategory(cat)"
+            class="lt-cat-pill"
+            [class.active]="reportForm.get('category')?.value === cat"
+            [style.backgroundColor]="getCategoryPillStyle(cat, reportForm.get('category')?.value === cat).bg"
+            [style.color]="getCategoryPillStyle(cat, reportForm.get('category')?.value === cat).color">
+            {{ cat }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Judul Laporan -->
+      <div class="lt-field-block">
+        <label for="reportTitle" class="lt-field-label">Judul laporan</label>
+        <input
+          id="reportTitle"
+          type="text"
+          formControlName="title"
+          class="lt-input"
+          placeholder="Contoh: Jalan tertutup material longsor">
+        <div
+          *ngIf="reportForm.get('title')?.touched && reportForm.get('title')?.invalid"
+          class="lt-error-text">
+          Judul laporan wajib diisi.
+        </div>
+      </div>
+
+      <!-- Deskripsi -->
+      <div class="lt-field-block">
+        <label for="reportDescription" class="lt-field-label">Deskripsi</label>
+        <textarea
+          id="reportDescription"
+          rows="3"
+          formControlName="description"
+          class="lt-textarea"
+          placeholder="Ceritakan apa yang terjadi, kondisi saat ini, dan jumlah warga terdampak."></textarea>
+        <div
+          *ngIf="reportForm.get('description')?.touched && reportForm.get('description')?.invalid"
+          class="lt-error-text">
+          Deskripsi kejadian wajib diisi.
+        </div>
+      </div>
+
+      <!-- Unggah Foto -->
+      <div class="lt-field-block">
+        <label class="lt-upload-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>Ambil / Unggah Foto</span>
+          <input type="file" accept="image/*" (change)="onPhotoSelected($event)" hidden>
+        </label>
+
+        <img
+          *ngIf="photoPreview"
+          [src]="photoPreview"
+          alt="Pratinjau foto kejadian"
+          class="lt-photo-preview">
+      </div>
+
+      <!-- Lokasi Kejadian -->
+      <div class="lt-field-block">
+        <label class="lt-field-label">Lokasi kejadian</label>
+        <div #mapContainer class="lt-map-box">
+          <div id="form-map" class="lt-leaflet-map"></div>
+        </div>
+
+        <button
+          type="button"
+          (click)="useMyGps()"
+          class="lt-gps-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+          <span>Gunakan lokasi GPS saya</span>
+        </button>
+
+        <div *ngIf="gpsStatus" class="lt-gps-status">
+          {{ gpsStatus }}
+        </div>
+      </div>
+
+      <!-- Tanggal & Kecamatan -->
+      <div class="lt-meta-row">
+        <div class="lt-meta-col">
+          <label for="reportDate" class="visually-hidden">Tanggal kejadian</label>
+          <input
+            id="reportDate"
+            type="date"
+            formControlName="date"
+            class="lt-pill-input">
+        </div>
+        <div class="lt-meta-col">
+          <label for="kecamatanSelect" class="visually-hidden">Kecamatan</label>
+          <select
+            id="kecamatanSelect"
+            formControlName="kecamatan"
+            class="lt-pill-select">
+            <option *ngFor="let kec of kecamatanList" [value]="kec">Kec. {{ kec }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Koordinat Opsional (Disembunyikan rapi di bawah) -->
+      <details class="lt-coords-details">
+        <summary>Koordinat manual ({{ reportForm.value.lat }}, {{ reportForm.value.lng }})</summary>
+        <div class="lt-coords-grid">
+          <div>
+            <label for="latInput" class="lt-mini-label">Latitude</label>
+            <input
+              id="latInput"
+              type="number"
+              step="0.0001"
+              formControlName="lat"
+              class="lt-mini-input">
+          </div>
+          <div>
+            <label for="lngInput" class="lt-mini-label">Longitude</label>
+            <input
+              id="lngInput"
+              type="number"
+              step="0.0001"
+              formControlName="lng"
+              class="lt-mini-input">
+          </div>
+        </div>
+      </details>
+
+      <div *ngIf="submitError" class="lt-error-text mb-2">
+        {{ submitError }}
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isSubmitting"
+        class="lt-submit-btn">
+        {{ isSubmitting ? 'Mengirim Laporan...' : 'Kirim Laporan' }}
+      </button>
+    </form>
+  </div>
+</div>

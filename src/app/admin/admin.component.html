@@ -1,0 +1,472 @@
+<div class="lt-admin-layout" translate="no">
+  <!-- Sidebar Kiri -->
+  <aside class="lt-admin-sidebar">
+    <div>
+      <div class="lt-admin-brand">
+        <span class="lt-admin-logo">LT</span>
+        <div>
+          <div class="lt-admin-brand-title">Lumajang</div>
+          <div class="lt-admin-brand-sub">Tangguh</div>
+        </div>
+      </div>
+
+      <div class="lt-admin-menu-label">MENU</div>
+
+      <nav class="lt-admin-nav">
+        <button
+          type="button"
+          (click)="selectMenu('dashboard')"
+          class="lt-admin-nav-btn"
+          [class.is-active]="activeMenu === 'dashboard'">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="selectMenu('laporan')"
+          class="lt-admin-nav-btn"
+          [class.is-active]="activeMenu === 'laporan'">
+          <span class="d-inline-flex align-items-center gap-2">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6"></path>
+              <path d="M8 13h8M8 17h5"></path>
+            </svg>
+            <span>Data Laporan</span>
+          </span>
+          <span class="lt-admin-nav-badge">{{ totalMenunggu }}</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="selectMenu('kategori')"
+          class="lt-admin-nav-btn"
+          [class.is-active]="activeMenu === 'kategori'">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>Kategori Kejadian</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="selectMenu('pengguna')"
+          class="lt-admin-nav-btn"
+          [class.is-active]="activeMenu === 'pengguna'">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Data Pengguna</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="selectMenu('statistik')"
+          class="lt-admin-nav-btn"
+          [class.is-active]="activeMenu === 'statistik'">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Statistik</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="lt-admin-sidebar-footer">
+      <div class="lt-admin-alert-box">
+        <div class="lt-admin-alert-title">Siaga Erupsi Semeru</div>
+        <div class="lt-admin-alert-desc">Pantau laporan Pronojiwo secara berkala.</div>
+      </div>
+
+      <div class="lt-admin-profile-meta">
+        <div class="fw-semibold small">Admin Utama</div>
+        <div class="text-white-50" style="font-size: 11px;">Pusat Kendali</div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <button type="button" (click)="logout()" class="lt-admin-footer-link border-0 bg-transparent p-0">
+          Keluar Admin
+        </button>
+        <a routerLink="/" class="lt-admin-footer-link">
+          &lt; Beranda Warga
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Area Konten Utama -->
+  <main class="lt-admin-main">
+    <!-- Banner Header Hijau-Teal + Ilustrasi Gunung Semeru -->
+    <header class="lt-admin-banner">
+      <div class="lt-admin-banner-copy">
+        <h1 class="lt-admin-banner-title">
+          {{ activeMenu === 'laporan' ? 'Data Laporan' : 'Selamat pagi, Admin Utama' }}
+        </h1>
+        <p class="lt-admin-banner-sub">
+          {{ activeMenu === 'laporan'
+            ? (totalLaporanMasuk + ' laporan masuk · ' + totalMenunggu + ' menunggu verifikasi')
+            : todayFormatted }}
+        </p>
+
+        <div class="lt-admin-banner-pills" *ngIf="activeMenu === 'dashboard'">
+          <span class="lt-banner-pill-muted">{{ totalMenunggu }} menunggu verifikasi</span>
+          <button type="button" (click)="selectMenu('laporan')" class="lt-banner-pill-amber">
+            Siaga Semeru
+          </button>
+        </div>
+      </div>
+
+      <svg
+        viewBox="0 0 460 185"
+        preserveAspectRatio="xMaxYMax slice"
+        class="lt-admin-banner-art"
+        aria-hidden="true">
+        <circle cx="95" cy="44" r="36" fill="#f3b664" fill-opacity="0.22" />
+        <circle cx="95" cy="44" r="24" fill="#f5be71" fill-opacity="0.38" />
+        <circle cx="95" cy="44" r="15" fill="#f8c882" fill-opacity="0.9" />
+
+        <path d="M0 135 Q115 104 230 130 T460 120 L460 185 L0 185 Z" fill="#32a88b" fill-opacity="0.65" />
+        <polygon points="245,185 345,42 455,185" fill="#144c40" fill-opacity="0.92" />
+        <polygon points="345,42 336,72 344,66 350,84 356,42" fill="#f59e0b" />
+        <path d="M0 158 Q130 142 260 158 T460 154 L460 185 L0 185 Z" fill="#103f34" fill-opacity="0.82" />
+        <path d="M0 170 Q120 162 240 170 T460 168" fill="none" stroke="#9be5cf" stroke-width="2" stroke-opacity="0.55" />
+      </svg>
+    </header>
+
+    <!-- 4 Kartu Ringkasan (Ditampilkan di Dashboard) -->
+    <section class="lt-kpi-grid" *ngIf="activeMenu === 'dashboard'">
+      <div class="lt-kpi-card kpi-mint">
+        <div class="lt-kpi-label">Laporan masuk</div>
+        <div class="lt-kpi-value-row">
+          <span class="lt-kpi-num text-teal">{{ totalLaporanMasuk }}</span>
+          <span class="lt-kpi-tag tag-mint">Aktif</span>
+        </div>
+      </div>
+
+      <div class="lt-kpi-card kpi-peach">
+        <div class="lt-kpi-label">Menunggu</div>
+        <div class="lt-kpi-value-row">
+          <span class="lt-kpi-num text-orange">{{ totalMenunggu }}</span>
+          <span class="lt-kpi-tag tag-peach">Aksi</span>
+        </div>
+      </div>
+
+      <div class="lt-kpi-card kpi-blue">
+        <div class="lt-kpi-label">Diproses</div>
+        <div class="lt-kpi-value-row">
+          <span class="lt-kpi-num text-blue">{{ totalDiproses }}</span>
+          <span class="lt-kpi-tag tag-blue">Tim</span>
+        </div>
+      </div>
+
+      <div class="lt-kpi-card kpi-green">
+        <div class="lt-kpi-label">Selesai</div>
+        <div class="lt-kpi-value-row">
+          <span class="lt-kpi-num text-green">{{ totalSelesai }}</span>
+          <span class="lt-kpi-tag tag-green">{{ selesaiPercent }}%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW DASHBOARD (Tanpa Laporan per Jenis; Peta Sebaran Kejadian Full Lebar) -->
+    <ng-container *ngIf="activeMenu === 'dashboard'">
+      <section class="lt-panel-card mb-4">
+        <div class="lt-panel-head">
+          <div class="d-flex align-items-center gap-2">
+            <span class="lt-mini-icon icon-teal">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+              </svg>
+            </span>
+            <h2 class="lt-panel-title">Peta Sebaran Kejadian</h2>
+          </div>
+          <span class="lt-zone-pill">Pantauan Kab. Lumajang</span>
+        </div>
+
+        <div id="admin-main-map" class="lt-admin-map-lg"></div>
+      </section>
+
+      <!-- Laporan Terbaru -->
+      <section class="lt-panel-card">
+        <div class="lt-panel-head">
+          <div class="d-flex align-items-center gap-2">
+            <span class="lt-mini-icon icon-rose">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </span>
+            <h2 class="lt-panel-title">Laporan Terbaru</h2>
+          </div>
+          <button type="button" (click)="selectMenu('laporan')" class="lt-link-action">
+            Lihat semua
+          </button>
+        </div>
+
+        <div class="lt-recent-rows" *ngIf="reports.length > 0; else emptyAdminReports">
+          <div
+            *ngFor="let r of reports.slice(0, 5)"
+            (click)="selectMenu('laporan'); selectReport(r)"
+            class="lt-recent-row">
+            <span class="lt-ticket-code">{{ r.ticket }}</span>
+            <span class="lt-recent-title">{{ r.title }}</span>
+            <span class="lt-cat-chip">{{ r.category }}</span>
+            <span
+              class="lt-status-chip"
+              [style.backgroundColor]="getStatusChipStyle(r.status).bg"
+              [style.color]="getStatusChipStyle(r.status).color">
+              {{ r.status }}
+            </span>
+          </div>
+        </div>
+
+        <ng-template #emptyAdminReports>
+          <div class="text-muted small py-3">Belum ada laporan masuk.</div>
+        </ng-template>
+      </section>
+    </ng-container>
+
+    <!-- VIEW DATA LAPORAN + PANEL VERIFIKASI -->
+    <ng-container *ngIf="activeMenu === 'laporan'">
+      <!-- Filter Pills -->
+      <div class="lt-filter-pills">
+        <button
+          *ngFor="let st of ['Semua', 'Menunggu', 'Diproses', 'Selesai', 'Ditolak']"
+          type="button"
+          (click)="statusFilter = $any(st)"
+          class="lt-filter-pill"
+          [class.is-active]="statusFilter === st">
+          {{ st }} {{ getFilterCount(st) }}
+        </button>
+      </div>
+
+      <div class="lt-split-grid">
+        <!-- Tabel Kiri -->
+        <section class="lt-panel-card">
+          <div class="table-responsive">
+            <table class="table align-middle small mb-0 lt-report-table">
+              <thead>
+                <tr>
+                  <th>Tiket</th>
+                  <th>Judul</th>
+                  <th>Jenis</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let r of filteredReports"
+                  (click)="selectReport(r)"
+                  [class.is-selected]="selectedReport?.ticket === r.ticket"
+                  style="cursor: pointer;">
+                  <td class="fw-bold text-nowrap">{{ r.ticket }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ r.title }}</div>
+                    <div class="text-muted" style="font-size: 11px;">{{ r.kecamatan }}</div>
+                  </td>
+                  <td>
+                    <span class="lt-cat-chip">{{ r.category }}</span>
+                  </td>
+                  <td>
+                    <span
+                      class="lt-status-chip"
+                      [style.backgroundColor]="getStatusChipStyle(r.status).bg"
+                      [style.color]="getStatusChipStyle(r.status).color">
+                      {{ r.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Panel Verifikasi Kanan -->
+        <aside class="lt-panel-card lt-verify-card" *ngIf="selectedReport as sel">
+          <div class="lt-verify-top">
+            <h2 class="lt-verify-title">Verifikasi {{ sel.ticket }}</h2>
+            <div class="d-flex align-items-center gap-2">
+              <span
+                class="lt-status-chip"
+                [style.backgroundColor]="getStatusChipStyle(sel.status).bg"
+                [style.color]="getStatusChipStyle(sel.status).color">
+                {{ sel.status }}
+              </span>
+              <button
+                type="button"
+                (click)="deleteSelectedReport()"
+                [disabled]="isDeleting || isUpdating"
+                class="lt-btn-delete-mini">
+                {{ isDeleting ? '...' : 'Hapus' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Ilustrasi / Foto Bukti -->
+          <div class="lt-verify-media" *ngIf="sel.photoUrl; else defaultSceneArt">
+            <img [src]="sel.photoUrl" alt="Foto laporan" class="lt-verify-photo">
+          </div>
+          <ng-template #defaultSceneArt>
+            <div class="lt-verify-scene">
+              <svg viewBox="0 0 360 120" preserveAspectRatio="none" width="100%" height="120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ltSceneSky" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#c2410c" />
+                  </linearGradient>
+                </defs>
+                <rect width="360" height="120" fill="url(#ltSceneSky)" />
+                <polygon points="45,120 155,34 265,120" fill="#1c5c4c" fill-opacity="0.82" />
+                <polygon points="155,34 148,56 154,52 158,66 163,34" fill="#fde047" />
+                <polygon points="150,120 255,45 360,120" fill="#123d32" fill-opacity="0.9" />
+              </svg>
+            </div>
+          </ng-template>
+
+          <!-- Peta Lokasi -->
+          <div class="lt-verify-map-wrap" *ngIf="sel.lat != null && sel.lng != null">
+            <div id="admin-verify-map" class="lt-verify-map"></div>
+            <button type="button" (click)="openFullMapDetail(sel)" class="lt-verify-map-expand">
+              Peta Penuh
+            </button>
+          </div>
+
+          <div class="lt-verify-meta-line">
+            <strong>{{ sel.title }}</strong> · {{ sel.category }} · {{ sel.kecamatan }} · {{ sel.timeLabel || sel.date || '-' }}
+          </div>
+
+          <!-- Identitas Pelapor -->
+          <div
+            *ngIf="$any(sel).reporterName || $any(sel).reporterEmail"
+            class="lt-reporter-box">
+            <span *ngIf="$any(sel).reporterName">Pelapor: <strong>{{ $any(sel).reporterName }}</strong></span>
+            <span *ngIf="$any(sel).reporterEmail"> · {{ $any(sel).reporterEmail }}</span>
+          </div>
+
+          <!-- Catatan Petugas -->
+          <div class="mb-3">
+            <textarea
+              id="adminNoteInput"
+              rows="2"
+              [(ngModel)]="adminNote"
+              class="lt-verify-note"
+              placeholder="Catatan petugas (opsional)"></textarea>
+          </div>
+
+          <!-- Tombol Tolak & Verifikasi & Proses -->
+          <div class="lt-verify-actions">
+            <button
+              type="button"
+              (click)="updateStatus('Ditolak')"
+              [disabled]="isUpdating || isDeleting"
+              class="lt-btn-reject">
+              Tolak
+            </button>
+
+            <button
+              type="button"
+              (click)="updateStatus('Diproses')"
+              [disabled]="isUpdating || isDeleting"
+              class="lt-btn-verify">
+              Verifikasi &amp; Proses
+            </button>
+          </div>
+
+          <button
+            type="button"
+            (click)="updateStatus('Selesai')"
+            [disabled]="isUpdating || isDeleting"
+            class="lt-btn-complete">
+            Tandai Selesai
+          </button>
+        </aside>
+      </div>
+    </ng-container>
+
+    <!-- VIEW KATEGORI -->
+    <div *ngIf="activeMenu === 'kategori'" class="lt-panel-card">
+      <h2 class="lt-panel-title mb-3">Rekap per Kategori Kejadian</h2>
+      <div class="row g-2">
+        <div class="col-md-4" *ngFor="let cat of categoryStats">
+          <div class="p-3 rounded-3 border d-flex justify-content-between align-items-center bg-white">
+            <span class="fw-semibold small">{{ cat.category }}</span>
+            <span class="badge rounded-pill bg-light text-dark border">{{ cat.count }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW PENGGUNA -->
+    <div *ngIf="activeMenu === 'pengguna'" class="lt-panel-card">
+      <h2 class="lt-panel-title mb-2">Data Pengguna</h2>
+      <p class="text-muted small mb-0">
+        Total {{ totalLaporanMasuk }} laporan tercatat (Menunggu: {{ totalMenunggu }}, Diproses: {{ totalDiproses }}, Selesai: {{ totalSelesai }}, Ditolak: {{ totalDitolak }}).
+      </p>
+    </div>
+
+    <!-- VIEW STATISTIK KECAMATAN -->
+    <div *ngIf="activeMenu === 'statistik'" class="lt-panel-card">
+      <h2 class="lt-panel-title mb-3">Statistik per Kecamatan</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle small mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Kecamatan</th>
+              <th class="text-end">Total</th>
+              <th class="text-end">Diproses</th>
+              <th class="text-end">Selesai</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of kecamatanStats">
+              <td>{{ row.kecamatan }}</td>
+              <td class="text-end fw-semibold">{{ row.total }}</td>
+              <td class="text-end">{{ row.diproses }}</td>
+              <td class="text-end">{{ row.selesai }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Peta Penuh -->
+  <div
+    *ngIf="isFullMapOpen && selectedLocationDetail as loc"
+    class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+    style="background: rgba(0, 0, 0, 0.55); z-index: 1050;">
+    <div class="bg-white rounded-4 p-3 p-md-4 w-100 shadow-lg" style="max-width: 820px;">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <h3 class="h6 fw-bold mb-0">{{ loc.title }} ({{ loc.ticket }})</h3>
+          <div class="text-muted small">
+            {{ loc.kecamatan }} · {{ loc.lat.toFixed(6) }}, {{ loc.lng.toFixed(6) }} · {{ loc.dateLabel }}
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" (click)="centerFullMap()" class="btn btn-sm btn-outline-secondary rounded-3">
+            Pusatkan
+          </button>
+          <button type="button" (click)="copyCoordinates(loc)" class="btn btn-sm btn-outline-secondary rounded-3">
+            Salin Koordinat
+          </button>
+          <button type="button" (click)="closeFullMapModal()" class="btn-close" aria-label="Tutup"></button>
+        </div>
+      </div>
+      <div id="admin-full-verify-map" class="rounded-3 border" style="height: 380px; width: 100%;"></div>
+    </div>
+  </div>
+</div>

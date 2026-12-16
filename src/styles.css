@@ -1,0 +1,72 @@
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --lt-forest: #132a24;
+  --lt-forest-accent: #1d5c4c;
+  --lt-cream: #f6f3ec;
+  --lt-terracotta: #b84210;
+  --lt-terracotta-hover: #9e370c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--lt-cream);
+  color: #1c2421;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.citizen-shell {
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--lt-cream);
+}
+
+.citizen-frame {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  overflow-x: hidden;
+  background-color: var(--lt-cream);
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-forest {
+  background-color: var(--lt-forest-accent);
+  border-color: var(--lt-forest-accent);
+  color: #ffffff;
+}
+
+.btn-forest:hover,
+.btn-forest:focus {
+  background-color: var(--lt-forest);
+  border-color: var(--lt-forest);
+  color: #ffffff;
+}
+
+.btn-terracotta {
+  background-color: var(--lt-terracotta);
+  border-color: var(--lt-terracotta);
+  color: #ffffff;
+}
+
+.btn-terracotta:hover,
+.btn-terracotta:focus {
+  background-color: var(--lt-terracotta-hover);
+  border-color: var(--lt-terracotta-hover);
+  color: #ffffff;
+}
